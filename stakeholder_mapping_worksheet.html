@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXT Stakeholder Mapping Worksheet</title>
+<style>
+  :root {
+    --color-text-primary: #1a1a1a;
+    --color-text-secondary: #666;
+    --color-text-tertiary: #999;
+    --color-text-info: #185FA5;
+    --color-text-warning: #854F0B;
+    --color-background-primary: #fff;
+    --color-background-secondary: #f5f5f0;
+    --color-background-info: #E6F1FB;
+    --color-border-tertiary: rgba(0,0,0,0.12);
+    --color-border-secondary: rgba(0,0,0,0.2);
+    --color-border-info: #85B7EB;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: var(--font-sans); margin: 0; padding: 40px 20px; background: #fafaf7; color: var(--color-text-primary); }
+  #app { max-width: 720px; margin: 0 auto; }
+  input[type="text"], textarea, select {
+    font-family: var(--font-sans); font-size: 14px; padding: 8px 10px;
+    border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md);
+    background: var(--color-background-primary); color: var(--color-text-primary);
+    outline: none; transition: border-color 0.15s;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--color-text-info); }
+  button {
+    font-family: var(--font-sans); font-size: 14px; padding: 8px 16px;
+    border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md);
+    background: transparent; color: var(--color-text-primary); cursor: pointer;
+  }
+  button:hover { background: var(--color-background-secondary); }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button:disabled:hover { background: transparent; }
+  input[type="range"] { -webkit-appearance: none; height: 4px; border-radius: 2px; background: var(--color-border-tertiary); outline: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--color-text-info); cursor: pointer; }
+  .header-bar { text-align: center; margin-bottom: 32px; }
+  .header-bar h1 { font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+  .header-bar p { font-size: 13px; color: var(--color-text-tertiary); margin: 0; }
+</style>
+</head>
+<body>
+<div class="header-bar">
+  <h1>NEXT Stakeholder Mapping</h1>
+  <p>Exercise 1 -- Day 2 AI-Guided Block</p>
+  <p style="margin-top:6px;font-size:12px;color:#bbb;">Your work is saved automatically in this browser. You can close and come back.</p>
+</div>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+var h=React.createElement;
+var QUADS=[
+  {key:"power",title:"Power-Over",desc:"People who decide your trajectory",groups:[
+    {key:"promotion",label:"1. Promotion and advancement",prompt:"Who decides whether you get promoted to your next level?",
+      tip:"At many companies, promotion decisions are made by committees, not a single person. If that applies, map the full system: the manager who assembles your packet, the peers and reports who provide 360 input, and any committee members you know. A lukewarm peer review can stall a promotion your manager fully supports.",
+      example:"Your skip-level who signs off on promotions; the three peers asked for 360 input during your promo cycle"},
+    {key:"scope",label:"2. Scope and resources",prompt:"Who decides whether your scope expands or contracts? Who controls budget, headcount, or strategic priorities your team depends on?",
+      example:"A peer VP in another function who controls the budget your team depends on"},
+    {key:"informal",label:"3. Informal influence",prompt:"Who else has a vote on your trajectory, even without formal authority?",
+      example:"A senior IC whose technical opinion your VP trusts when making leadership decisions"}
+  ]},
+  {key:"influence",title:"Influence",desc:"People whose work depends on your decisions",groups:[
+    {key:"dependents",label:"1. Direct dependents",prompt:"Whose work depends on you getting yours right? Who is blocked or redirected when your priorities shift?",
+      example:"The product lead who can't ship until your platform team delivers"},
+    {key:"cross",label:"2. Cross-functional reach",prompt:"Who do you shape decisions for outside your reporting line? Who follows your lead without being asked?",
+      example:"A director in another org who adopts your team's roadmap decisions without formal coordination"}
+  ]},
+  {key:"advocates",title:"Advocates",desc:"People who speak your name when you're not in the room",
+    explainer:"These three roles are easy to confuse. A mentor is someone you go to for advice -- you initiate, they counsel. A sponsor is someone who advocates for you in rooms you're not in -- they put their credibility on the line for yours. An advocate is broader: anyone who actively speaks well of your work to others, whether or not they have positional power. For this exercise, we're focused on sponsors and advocates, not mentors. Mentors are valuable, but they don't move your career unless they're also willing to sponsor.",
+    groups:[
+    {key:"active",label:"1. Active sponsors",prompt:"Who has put their credibility on the line for you in the last 6 months? Who has advocated for you, your work, or your promotion without you asking them to?",
+      tip:'How would you know? Look for the signals: someone told you afterward ("Your name came up in the leadership meeting"), you got pulled into an opportunity you didn\'t apply for, or a door opened that you didn\'t push on. If you can\'t point to a single instance, that tells you something about your sponsorship layer.',
+      example:"Your VP who recommended you for a cross-functional task force. You found out because a colleague mentioned it."},
+    {key:"potential",label:"2. Potential sponsors",prompt:"Who knows your work well enough to advocate for you, but hasn't yet? Who has the position and relationship to carry your name into rooms, but hasn't been activated?",
+      example:"A senior leader who has praised your work directly to you, but hasn't carried it into leadership conversations"},
+    {key:"mentors",label:"3. Mentors (for reference, not the focus here)",prompt:"Who do you go to for advice? These people are valuable, but notice whether any of them also sponsor you. A mentor who only advises but never advocates is a different relationship.",
+      example:"A former manager you call before big decisions, but who has never put your name forward for anything"}
+  ]},
+  {key:"weak",title:"Weak spots",desc:"Relationships that should be stronger",groups:[
+    {key:"misreads",label:"1. Misreads",prompt:"Who do you most often misread, or feel like you're guessing with?",
+      example:"A peer whose communication style you consistently misread, so you avoid hard conversations with them"},
+    {key:"underinvested",label:"2. Under-invested",prompt:"Who matters to your trajectory but you've under-invested in?",
+      example:"Your CFO counterpart who you need budget approval from but only talk to quarterly"},
+    {key:"aspirational",label:"3. Not on your map yet",prompt:"Who isn't on your map today but should be in 12 months? What relationship would change your trajectory if you built it?",
+      example:"The GM of an adjacent business unit whose strategy intersects with yours, but you've never had a real conversation"}
+  ]}
+];
+var DISC_B=[
+  {style:"D (Dominance)",decision:"Decides quickly and moves on",meeting:"Gets impatient with long discussions, wants the bottom line",pushback:"Pushes back directly and forcefully"},
+  {style:"I (Influence)",decision:"Talks it through with others, thinks out loud",meeting:"Energizes the room, generates ideas, tells stories",pushback:"Redirects with enthusiasm or humor"},
+  {style:"S (Steadiness)",decision:"Takes time, considers everyone's input before committing",meeting:"Listens carefully, supports the group, speaks last",pushback:"Goes quiet or agrees in the meeting but doesn't follow through"},
+  {style:"C (Conscientiousness)",decision:"Analyzes all the data before committing",meeting:"Asks detailed questions, wants specifics and evidence",pushback:"Points out flaws in the logic or asks for more data"}
+];
+var STEPS=["Your info","Power-Over","Influence","Advocates","Weak spots","DiSC overlay","Priorities","Your map"];
+function sk(a,b){return a+"."+b;}
+
+var SAVE_KEY="next_stakeholder_map";
+function loadSaved(){try{var r=localStorage.getItem(SAVE_KEY);if(r)return JSON.parse(r);}catch(e){}return null;}
+
+function App(){
+  var _s=React.useState;
+  var saved=_s(function(){return loadSaved();})[0];
+  var _step=_s(saved?saved.step||0:0),step=_step[0],setStep=_step[1];
+  var _hdr=_s(saved?saved.hdr||{name:"",role:"",transition:""}:{name:"",role:"",transition:""}),hdr=_hdr[0],setHdr=_hdr[1];
+  var _n=_s(saved?saved.notes||{power:"",influence:"",advocates:"",weak:""}:{power:"",influence:"",advocates:"",weak:""}),notes=_n[0],setNotes=_n[1];
+  var _d=_s(saved?saved.det||[]:[]),det=_d[0],setDet=_d[1];
+  var _ei=_s(0),expIdx=_ei[0],setExpIdx=_ei[1];
+  var _p=_s(saved?saved.pri||{names:"",why:""}:{names:"",why:""}),pri=_p[0],setPri=_p[1];
+  var _ss=_s(saved?"Restored from last session":""),saveStatus=_ss[0],setSaveStatus=_ss[1];
+  var init={};QUADS.forEach(function(q){q.groups.forEach(function(g){init[sk(q.key,g.key)]=[];});});
+  var _stk=_s(saved?saved.stk||init:init),stk=_stk[0],setStk=_stk[1];
+
+  function addTo(qk,gk){var k=sk(qk,gk);setStk(function(p){var o={};for(var x in p)o[x]=p[x];o[k]=p[k].concat([{name:"",role:""}]);return o;});}
+  function updIn(qk,gk,i,v){var k=sk(qk,gk);setStk(function(p){var o={};for(var x in p)o[x]=p[x];var a=p[k].slice();a[i]=v;o[k]=a;return o;});}
+  function remFrom(qk,gk,i){var k=sk(qk,gk);setStk(function(p){var o={};for(var x in p)o[x]=p[x];o[k]=p[k].filter(function(_,j){return j!==i;});return o;});}
+  function allStk(){var a=[];QUADS.forEach(function(q){q.groups.forEach(function(g){(stk[sk(q.key,g.key)]||[]).forEach(function(x){if(x.name.trim())a.push({name:x.name,role:x.role,quadrant:q.title});});});});return a;}
+  function initDet(){var a=allStk();setDet(a.map(function(x){return{name:x.name,role:x.role,quadrant:x.quadrant,disc:"",strength:3,needs:"",move:""};}));setExpIdx(0);}
+  function updDet(i,v){setDet(function(p){var a=p.slice();a[i]=v;return a;});}
+
+  function doSave(s,h,n,d,p,st){
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify({step:s,hdr:h,notes:n,det:d,pri:p,stk:st,at:new Date().toISOString()}));}catch(e){}
+    setSaveStatus("Saved "+new Date().toLocaleTimeString());
+  }
+  function saveNow(){doSave(step,hdr,notes,det,pri,stk);}
+  function clearSaved(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}setSaveStatus("Cleared");}
+
+  // Autosave every 5 seconds if there's data
+  React.useEffect(function(){
+    var iv=setInterval(function(){
+      if(hdr.name||Object.keys(stk).some(function(k){return stk[k].length>0;})){
+        doSave(step,hdr,notes,det,pri,stk);
+      }
+    },5000);
+    return function(){clearInterval(iv);};
+  });
+
+  function buildTxt(){
+    var t="STAKEHOLDER MAP\n"+hdr.name+(hdr.role?" - "+hdr.role:"")+"\n";
+    if(hdr.transition)t+="Transition statement: \""+hdr.transition+"\"\n";t+="\n";
+    QUADS.forEach(function(q){t+=q.title.toUpperCase()+"\n";var empty=true;
+      q.groups.forEach(function(g){var items=(stk[sk(q.key,g.key)]||[]).filter(function(x){return x.name.trim();});
+        if(items.length>0){empty=false;t+="  "+g.label+"\n";items.forEach(function(x){t+="    "+x.name+(x.role?", "+x.role:"")+"\n";});}});
+      if(empty&&q.key==="advocates")t+="  No active sponsors identified. Priority gap.\n";
+      else if(empty)t+="  (none)\n";
+      if(notes[q.key]&&notes[q.key].trim())t+="  Notes: "+notes[q.key].trim()+"\n";t+="\n";});
+    if(det.length>0){t+="TOP STAKEHOLDER DETAIL\n";det.forEach(function(d){t+="  "+d.name+(d.role?", "+d.role:"")+" | "+d.quadrant+" | DiSC: "+(d.disc||"Not set")+(d.needs?" ("+d.needs+")":"")+" | Strength: "+d.strength+"/5 | Move: "+(d.move||"none")+"\n";});t+="\n";}
+    if(pri.names||pri.why){t+="PRIORITY RELATIONSHIPS (next 5 months)\n  "+pri.names+"\n";if(pri.why)t+="  Why: "+pri.why+"\n";}
+    return t;
+  }
+
+  function downloadPDF(){
+    var el=document.getElementById("summary-view");
+    if(!el)return;
+    var safeName=(hdr.name||"participant").replace(/[^a-zA-Z0-9]/g,"_");
+    var opt={
+      margin:[0.5,0.6],
+      filename:"Stakeholder_Map_"+safeName+".pdf",
+      image:{type:"jpeg",quality:0.98},
+      html2canvas:{scale:2,useCORS:true},
+      jsPDF:{unit:"in",format:"letter",orientation:"portrait"}
+    };
+    html2pdf().set(opt).from(el).save();
+  }
+
+  var hdrOk=hdr.name.trim()&&hdr.role.trim()&&hdr.transition.trim();
+  var bar=h("div",{style:{display:"flex",gap:4,marginBottom:24}},
+    STEPS.map(function(lb,i){return h("div",{key:i,style:{flex:1,textAlign:"center"}},
+      h("div",{style:{height:3,borderRadius:2,background:i<=step?"var(--color-text-info)":"var(--color-border-tertiary)",marginBottom:4}}),
+      h("span",{style:{fontSize:11,color:i===step?"var(--color-text-info)":"var(--color-text-tertiary)",fontWeight:i===step?500:400}},lb));}));
+
+  var content=null;
+
+  if(step===0){
+    content=h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 4px"}},"About you"),
+      h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:"0 0 16px"}},"All fields required. This carries through to your final worksheet."),
+      h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"Name"),
+      h("input",{type:"text",value:hdr.name,onChange:function(e){setHdr({name:e.target.value,role:hdr.role,transition:hdr.transition});},style:{width:"100%",marginBottom:12},placeholder:"Your name"}),
+      h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"Role and company"),
+      h("input",{type:"text",value:hdr.role,onChange:function(e){setHdr({name:hdr.name,role:e.target.value,transition:hdr.transition});},style:{width:"100%",marginBottom:12},placeholder:"e.g., Sr Dir TPM, GitLab"}),
+      h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"Your Day 1 leadership transition statement"),
+      h("textarea",{value:hdr.transition,onChange:function(e){setHdr({name:hdr.name,role:hdr.role,transition:e.target.value});},style:{width:"100%",minHeight:60,fontSize:14},placeholder:"Paste your transition statement from yesterday..."}));
+  }
+
+  if(step>=1&&step<=4){
+    var q=QUADS[step-1];
+    var advEmpty=q.key==="advocates"&&allStk().filter(function(x){return x.quadrant==="Advocates";}).length===0;
+    var groupEls=q.groups.map(function(g){
+      var items=stk[sk(q.key,g.key)]||[];
+      var entries=items.map(function(x,i){
+        return h("div",{key:i,style:{display:"flex",gap:8,alignItems:"flex-start",marginBottom:8}},
+          h("div",{style:{flex:1}},
+            h("input",{type:"text",placeholder:"Name",value:x.name,onChange:function(ev){updIn(q.key,g.key,i,{name:ev.target.value,role:x.role});},style:{width:"100%",marginBottom:4}}),
+            h("input",{type:"text",placeholder:"Role / company",value:x.role,onChange:function(ev){updIn(q.key,g.key,i,{name:x.name,role:ev.target.value});},style:{width:"100%",fontSize:13}})),
+          h("button",{onClick:function(){remFrom(q.key,g.key,i);},style:{padding:"4px 8px",fontSize:13,marginTop:4}},"x"));});
+      return h("div",{key:g.key,style:{marginBottom:20}},
+        h("p",{style:{fontSize:14,fontWeight:500,margin:"0 0 6px",color:"var(--color-text-primary)"}},g.label),
+        h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:"0 0 4px",lineHeight:1.5}},g.prompt),
+        g.tip?h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:"4px 0 0",lineHeight:1.5,background:"var(--color-background-secondary)",borderRadius:"var(--border-radius-md)",padding:"8px 12px"}},g.tip):null,
+        h("p",{style:{fontSize:12,color:"var(--color-text-tertiary)",margin:"6px 0 8px",fontStyle:"italic",lineHeight:1.5}},"e.g., "+g.example),
+        entries,
+        h("button",{onClick:function(){addTo(q.key,g.key);},style:{fontSize:13}},"+ Add"));});
+    content=h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 4px"}},q.title),
+      h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:q.explainer?"0 0 8px":"0 0 16px"}},q.desc),
+      q.explainer?h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:"0 0 16px",lineHeight:1.5,background:"var(--color-background-secondary)",borderRadius:"var(--border-radius-md)",padding:"10px 14px"}},q.explainer):null,
+      groupEls,
+      advEmpty?h("p",{style:{fontSize:13,color:"var(--color-text-warning)",marginTop:4}},"No advocates yet? That's worth knowing. No one speaking your name in rooms you're not in is a gap worth closing."):null,
+      h("div",{style:{marginTop:8,borderTop:"0.5px solid var(--color-border-tertiary)",paddingTop:12}},
+        h("label",{style:{fontSize:12,color:"var(--color-text-tertiary)",display:"block",marginBottom:2}},"Notes (anything that doesn't fit the groups above)"),
+        h("textarea",{value:notes[q.key],onChange:function(ev){var nk=q.key;setNotes(function(p){var o={};for(var x in p)o[x]=p[x];o[nk]=ev.target.value;return o;});},style:{width:"100%",minHeight:48,fontSize:13},placeholder:"Someone who spans two quadrants, context you want to remember..."})));
+  }
+
+  if(step===5){
+    var rows=det.map(function(d,i){
+      var isExp=expIdx===i;
+      var hd=h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"},onClick:function(){setExpIdx(isExp?-1:i);}},
+        h("p",{style:{fontWeight:500,fontSize:15,margin:0}},d.name," ",h("span",{style:{fontWeight:400,fontSize:13,color:"var(--color-text-secondary)"}},"("+d.role+") -- "+d.quadrant)),
+        h("span",{style:{fontSize:13,color:"var(--color-text-tertiary)"}},isExp?"collapse":"expand"));
+      var summary=d.disc&&!isExp?h("p",{style:{fontSize:12,color:"var(--color-text-tertiary)",margin:"4px 0 0"}},"Style: "+d.disc+" | Strength: "+d.strength+"/5"):null;
+      var expanded=null;
+      if(isExp){
+        var matchInfo=null;
+        if(d.disc&&d.disc!=="Unknown -- learn this"){
+          var match=DISC_B.find(function(b){return b.style===d.disc;});
+          if(match) matchInfo=h("div",{style:{fontSize:12,color:"var(--color-text-tertiary)",marginBottom:12,padding:"6px 10px",background:"var(--color-background-primary)",borderRadius:"var(--border-radius-md)",lineHeight:1.5,border:"0.5px solid var(--color-border-tertiary)"}},
+            h("span",{style:{fontWeight:500,color:"var(--color-text-secondary)"}},"Sounds like "+d.disc+". "),"In meetings: "+match.meeting+". When they push back: "+match.pushback+". Does that match?");}
+        expanded=h("div",{style:{marginTop:12}},
+          h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:6}},"When this person needs to make a decision, they tend to..."),
+          h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginBottom:12}},
+            DISC_B.map(function(b){return h("button",{key:b.style,onClick:function(){updDet(i,{name:d.name,role:d.role,quadrant:d.quadrant,disc:b.style,strength:d.strength,needs:d.needs,move:d.move});},
+              style:{textAlign:"left",fontSize:12,lineHeight:1.4,padding:"8px 10px",
+                background:d.disc===b.style?"var(--color-background-info)":"var(--color-background-primary)",
+                border:d.disc===b.style?"0.5px solid var(--color-border-info)":"0.5px solid var(--color-border-tertiary)",
+                borderRadius:"var(--border-radius-md)",cursor:"pointer"}},b.decision);})),
+          matchInfo,
+          h("button",{onClick:function(){updDet(i,{name:d.name,role:d.role,quadrant:d.quadrant,disc:"Unknown -- learn this",strength:d.strength,needs:d.needs,move:d.move});},
+            style:{fontSize:12,marginBottom:12,color:"var(--color-text-tertiary)",border:"none"}},"I don't know enough to say -- mark as \"learn this\""),
+          h("div",null,
+            h("label",{style:{fontSize:12,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"Relationship strength"),
+            h("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:4}},
+              h("span",{style:{fontSize:11,color:"var(--color-text-tertiary)"}},"Guessing"),
+              h("input",{type:"range",min:1,max:5,step:1,value:d.strength,onChange:function(ev){updDet(i,{name:d.name,role:d.role,quadrant:d.quadrant,disc:d.disc,strength:parseInt(ev.target.value),needs:d.needs,move:d.move});},style:{flex:1}}),
+              h("span",{style:{fontSize:11,color:"var(--color-text-tertiary)"}},"Solid"),
+              h("span",{style:{fontSize:14,fontWeight:500,minWidth:16,textAlign:"center"}},d.strength))),
+          h("div",{style:{marginTop:8}},
+            h("label",{style:{fontSize:12,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"What does this person need from you to be effective?"),
+            h("input",{type:"text",placeholder:"e.g., Data before the meeting, quick decisions, recognition in front of their team...",value:d.needs,onChange:function(ev){updDet(i,{name:d.name,role:d.role,quadrant:d.quadrant,disc:d.disc,strength:d.strength,needs:ev.target.value,move:d.move});},style:{width:"100%",fontSize:13}})),
+          h("div",{style:{marginTop:8}},
+            h("label",{style:{fontSize:12,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"One concrete move you'll make in the next 90 days"),
+            h("input",{type:"text",placeholder:"e.g., Schedule monthly 1:1, request feedback on Q3 plan...",value:d.move,onChange:function(ev){updDet(i,{name:d.name,role:d.role,quadrant:d.quadrant,disc:d.disc,strength:d.strength,needs:d.needs,move:ev.target.value});},style:{width:"100%",fontSize:13}})));}
+      return h("div",{key:i,style:{background:"var(--color-background-secondary)",borderRadius:"var(--border-radius-md)",padding:"12px 16px",marginBottom:10}},hd,summary,expanded);});
+    content=h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 4px"}},"DiSC overlay"),
+      h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:"0 0 4px"}},"You don't need to know anyone's DiSC style to do this. For each person, pick the description that sounds most like them when they're making decisions."),
+      h("p",{style:{fontSize:13,color:"var(--color-text-tertiary)",margin:"0 0 16px"}},"Click each name to expand. If you truly have no read on someone, mark them as \"learn this\" -- that's useful data too."),
+      det.length===0?h("p",{style:{fontSize:13,color:"var(--color-text-secondary)"}},"No stakeholders entered yet. Go back and add some."):null,
+      rows);
+  }
+
+  if(step===6){
+    var quadSummary=QUADS.map(function(q){
+      var items=q.groups.reduce(function(a,g){return a.concat((stk[sk(q.key,g.key)]||[]).filter(function(x){return x.name.trim();}));},[]);
+      return h("div",{key:q.key,style:{fontSize:12,lineHeight:1.6}},
+        h("p",{style:{fontWeight:500,color:"var(--color-text-secondary)",margin:"0 0 2px"}},q.title),
+        items.length===0?h("p",{style:{color:"var(--color-text-tertiary)",margin:0}},"--"):null,
+        items.map(function(s,i){var dd=det.find(function(x){return x.name===s.name;});
+          return h("p",{key:i,style:{color:"var(--color-text-primary)",margin:0}},s.name+(dd?" ("+dd.strength+"/5)":""));}));});
+    content=h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 4px"}},"Priority relationships"),
+      h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:"0 0 12px"}},"Pick 1-2 relationships to invest in over the next 5 months. These go to your executive coach."),
+      h("div",{style:{background:"var(--color-background-secondary)",borderRadius:"var(--border-radius-md)",padding:"10px 14px",marginBottom:16}},
+        h("p",{style:{fontSize:12,fontWeight:500,color:"var(--color-text-secondary)",margin:"0 0 6px"}},"How to choose"),
+        h("p",{style:{fontSize:12,color:"var(--color-text-tertiary)",margin:"0",lineHeight:1.5}},"Look for the biggest gap between how important a relationship is and how strong it is. Which relationship, if you strengthened it, would have the most impact on your transition statement? A weak relationship with a high-power stakeholder almost always belongs here.")),
+      h("p",{style:{fontSize:13,fontWeight:500,color:"var(--color-text-secondary)",margin:"0 0 8px"}},"Your stakeholders"),
+      h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:16}},quadSummary),
+      h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"The 1-2 relationships I'm going to invest in"),
+      h("input",{type:"text",value:pri.names,onChange:function(e){setPri({names:e.target.value,why:pri.why});},style:{width:"100%",marginBottom:12},placeholder:"e.g., Maria Chen and James Park"}),
+      h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"Why these two?"),
+      h("textarea",{value:pri.why,onChange:function(e){setPri({names:pri.names,why:e.target.value});},style:{width:"100%",minHeight:80,fontSize:14},placeholder:"What makes these the right relationships to focus on right now?"}));
+  }
+
+  if(step===7){
+    var quadCards=QUADS.map(function(q){
+      var all=q.groups.reduce(function(a,g){return a.concat((stk[sk(q.key,g.key)]||[]).filter(function(x){return x.name.trim();}));},[]);
+      var advGap=q.key==="advocates"&&all.length===0;
+      var subEls=q.groups.map(function(g){
+        var items=(stk[sk(q.key,g.key)]||[]).filter(function(x){return x.name.trim();});
+        if(items.length===0)return null;
+        return h("div",{key:g.key,style:{marginBottom:4}},
+          h("p",{style:{fontSize:11,color:"var(--color-text-tertiary)",margin:"4px 0 1px",textTransform:"uppercase",letterSpacing:"0.5px"}},g.label.replace(/^\d+\.\s*/,"")),
+          items.map(function(x,i){return h("p",{key:i,style:{fontSize:13,margin:"1px 0"}},x.name+(x.role?", "+x.role:""));}));});
+      return h("div",{key:q.key,style:{background:"var(--color-background-secondary)",borderRadius:"var(--border-radius-md)",padding:"12px 14px"}},
+        h("p",{style:{fontSize:13,fontWeight:500,margin:"0 0 6px"}},q.title),
+        advGap?h("p",{style:{fontSize:12,color:"var(--color-text-warning)",margin:0}},"No active sponsors identified. Priority gap."):null,
+        !advGap&&all.length===0?h("p",{style:{fontSize:12,color:"var(--color-text-tertiary)",margin:0}},"None entered"):null,
+        subEls,
+        notes[q.key]&&notes[q.key].trim()?h("p",{style:{fontSize:12,color:"var(--color-text-tertiary)",margin:"6px 0 0",fontStyle:"italic"}},notes[q.key]):null);});
+    var tbl=det.length>0?h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"24px 0 12px"}},"Top stakeholder detail"),
+      h("div",{style:{overflowX:"auto"}},
+        h("table",{style:{width:"100%",fontSize:13,borderCollapse:"collapse"}},
+          h("thead",null,h("tr",{style:{borderBottom:"0.5px solid var(--color-border-secondary)"}},
+            h("th",{style:{textAlign:"left",padding:"6px 8px",fontWeight:500,color:"var(--color-text-secondary)"}},"Stakeholder"),
+            h("th",{style:{textAlign:"left",padding:"6px 8px",fontWeight:500,color:"var(--color-text-secondary)"}},"Quadrant"),
+            h("th",{style:{textAlign:"left",padding:"6px 8px",fontWeight:500,color:"var(--color-text-secondary)"}},"DiSC"),
+            h("th",{style:{textAlign:"center",padding:"6px 8px",fontWeight:500,color:"var(--color-text-secondary)"}},"Str."),
+            h("th",{style:{textAlign:"left",padding:"6px 8px",fontWeight:500,color:"var(--color-text-secondary)"}},"Move"))),
+          h("tbody",null,det.map(function(d,i){
+            return h("tr",{key:i,style:{borderBottom:"0.5px solid var(--color-border-tertiary)"}},
+              h("td",{style:{padding:"6px 8px"}},d.name+(d.role?", "+d.role:"")),
+              h("td",{style:{padding:"6px 8px"}},d.quadrant),
+              h("td",{style:{padding:"6px 8px"}},(d.disc||"Not set")+(d.needs?" -- "+d.needs:"")),
+              h("td",{style:{padding:"6px 8px",textAlign:"center"}},d.strength+"/5"),
+              h("td",{style:{padding:"6px 8px"}},d.move||"--"));}))))):null;
+    var priBlock=(pri.names||pri.why)?h("div",{style:{marginTop:20,background:"var(--color-background-info)",borderRadius:"var(--border-radius-md)",padding:"12px 16px"}},
+      h("p",{style:{fontSize:13,fontWeight:500,margin:"0 0 4px",color:"var(--color-text-info)"}},"Priority relationships (next 5 months)"),
+      pri.names?h("p",{style:{fontSize:14,margin:"0 0 4px",color:"var(--color-text-primary)"}},pri.names):null,
+      pri.why?h("p",{style:{fontSize:13,margin:0,color:"var(--color-text-secondary)"}},"Why: "+pri.why):null):null;
+    content=h("div",null,
+      h("div",{id:"summary-view",style:{background:"var(--color-background-primary)",border:"0.5px solid var(--color-border-tertiary)",borderRadius:"var(--border-radius-lg)",padding:"1.25rem"}},
+        h("h2",{style:{fontSize:18,fontWeight:500,margin:"0 0 4px"}},"Stakeholder map"),
+        h("p",{style:{fontSize:14,color:"var(--color-text-secondary)",margin:"0 0 2px"}},hdr.name+(hdr.role?" -- "+hdr.role:"")),
+        hdr.transition?h("p",{style:{fontSize:13,color:"var(--color-text-tertiary)",margin:0,fontStyle:"italic"}},"\""+hdr.transition+"\""):null,
+        h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginTop:20}},quadCards),
+        tbl,priBlock),
+      h("div",{style:{display:"flex",gap:8,marginTop:16}},
+        h("button",{onClick:downloadPDF,style:{flex:1,fontWeight:500}},"Download as PDF")));
+  }
+
+  var dis=step===0&&!hdrOk;
+  var nav=h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:24}},
+    step>0?h("button",{onClick:function(){saveNow();setStep(step-1);}},"Back"):h("div"),
+    h("div",{style:{display:"flex",alignItems:"center",gap:12}},
+      saveStatus?h("span",{style:{fontSize:11,color:"var(--color-text-tertiary)"}},saveStatus):null,
+      step<7?h("button",{disabled:dis,style:dis?{opacity:0.4,cursor:"not-allowed"}:{},onClick:function(){if(dis)return;if(step===4)initDet();saveNow();setStep(step+1);}},"Continue"):null));
+  var freshLink=saved&&step===0?h("div",{style:{marginTop:12,textAlign:"center"}},
+    h("button",{onClick:function(){clearSaved();setHdr({name:"",role:"",transition:""});setNotes({power:"",influence:"",advocates:"",weak:""});setDet([]);setPri({names:"",why:""});setStk(init);setStep(0);},
+      style:{fontSize:12,color:"var(--color-text-tertiary)",background:"none",border:"none",textDecoration:"underline",cursor:"pointer",padding:0}},
+      "Start fresh (clear saved progress)")):null;
+  return h("div",{style:{maxWidth:680,margin:"0 auto"}},bar,content,nav,freshLink);
+}
+ReactDOM.render(h(App),document.getElementById("app"));
+</script>
+</body>
+</html>

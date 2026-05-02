@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXT 5-Month Goal Setting</title>
+<style>
+  :root {
+    --color-text-primary: #1a1a1a;
+    --color-text-secondary: #666;
+    --color-text-tertiary: #999;
+    --color-text-info: #185FA5;
+    --color-text-warning: #854F0B;
+    --color-background-primary: #fff;
+    --color-background-secondary: #f5f5f0;
+    --color-background-info: #E6F1FB;
+    --color-background-warning: #FEF3E0;
+    --color-border-tertiary: rgba(0,0,0,0.12);
+    --color-border-secondary: rgba(0,0,0,0.2);
+    --color-border-info: #85B7EB;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: var(--font-sans); margin: 0; padding: 40px 20px; background: #fafaf7; color: var(--color-text-primary); }
+  input[type="text"], textarea {
+    font-family: var(--font-sans); font-size: 14px; padding: 8px 10px;
+    border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md);
+    background: var(--color-background-primary); color: var(--color-text-primary);
+    outline: none; transition: border-color 0.15s; width: 100%;
+  }
+  input[type="text"]:focus, textarea:focus { border-color: var(--color-text-info); }
+  textarea { min-height: 56px; resize: vertical; }
+  button {
+    font-family: var(--font-sans); font-size: 14px; padding: 8px 16px;
+    border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md);
+    background: transparent; color: var(--color-text-primary); cursor: pointer;
+  }
+  button:hover { background: var(--color-background-secondary); }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button:disabled:hover { background: transparent; }
+  .header-bar { text-align: center; margin-bottom: 32px; }
+  .header-bar h1 { font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+  .header-bar p { font-size: 13px; color: var(--color-text-tertiary); margin: 0; }
+  .sub-q { margin-bottom: 18px; }
+  .sub-q-label { font-size: 14px; font-weight: 500; margin: 0 0 4px; }
+  .sub-q-prompt { font-size: 13px; color: var(--color-text-secondary); margin: 0 0 6px; line-height: 1.5; }
+  .sub-q-tip { font-size: 12px; color: var(--color-text-tertiary); margin: 0 0 8px; line-height: 1.5; font-style: italic; }
+  .benchmark-box {
+    background: var(--color-background-info); border-radius: var(--border-radius-md); padding: 12px 16px; margin: 20px 0 16px;
+  }
+  .frame-box {
+    font-size: 13px; color: var(--color-text-secondary); line-height: 1.5;
+    background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 14px; margin: 0 0 20px;
+  }
+  .warning-box {
+    font-size: 12px; color: var(--color-text-warning); line-height: 1.5;
+    background: var(--color-background-warning); border-radius: var(--border-radius-md); padding: 8px 12px; margin: 0 0 16px;
+  }
+  .card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 16px; margin-bottom: 10px; }
+  .milestone-row { display: flex; gap: 8; align-items: flex-start; margin-bottom: 10px; }
+  .milestone-label { min-width: 32px; font-size: 13px; font-weight: 500; color: var(--color-text-info); padding-top: 9px; }
+  .milestone-hint { font-size: 11px; color: var(--color-text-tertiary); margin: 2px 0 0; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div class="header-bar">
+  <h1>NEXT 5-Month Goal Setting</h1>
+  <p>Exercise 3 -- Day 2 AI-Guided Block</p>
+  <p style="margin-top:6px;font-size:12px;color:#bbb;">Your work is saved automatically in this browser. You can close and come back.</p>
+</div>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+var h=React.createElement;
+
+var STEPS=["Your info","Goal 1: The shift","Goal 1: Why this","Goal 1: Monthly arc","Goal 2 (optional)","Accountability","Your goals"];
+var SAVE_KEY="next_goal_setting_v1";
+
+var MILESTONE_HINTS=[
+  {month:"M1",hint:"Noticing. What pattern or habit are you becoming aware of?"},
+  {month:"M2",hint:"Experimenting. What are you trying differently? One small rep."},
+  {month:"M3",hint:"Practicing. You've had at least one real rep. What did you learn?"},
+  {month:"M4",hint:"Adjusting. What's working, what's not? What do you need to change?"},
+  {month:"M5",hint:"Demonstrating. The shift is visible to others. What's the evidence?"}
+];
+
+function emptyGoal(){return{statement:"",observable:"",whonotices:"",transition:"",gapclosed:"",m1:"",m2:"",m3:"",m4:"",m5:""};}
+function initState(){return{step:0,hdr:{name:"",role:"",transition:""},g1:emptyGoal(),g2:emptyGoal(),g2active:false,accountability:"",coachmsg:""};}
+function loadSaved(){try{var r=localStorage.getItem(SAVE_KEY);if(r)return JSON.parse(r);}catch(e){}return null;}
+
+function App(){
+  var saved=React.useState(function(){return loadSaved();})[0];
+  var init=saved||initState();
+  var _step=React.useState(init.step||0),step=_step[0],setStep=_step[1];
+  var _hdr=React.useState(init.hdr||{name:"",role:"",transition:""}),hdr=_hdr[0],setHdr=_hdr[1];
+  var _g1=React.useState(init.g1||emptyGoal()),g1=_g1[0],setG1=_g1[1];
+  var _g2=React.useState(init.g2||emptyGoal()),g2=_g2[0],setG2=_g2[1];
+  var _g2a=React.useState(init.g2active||false),g2active=_g2a[0],setG2active=_g2a[1];
+  var _acc=React.useState(init.accountability||""),accountability=_acc[0],setAccountability=_acc[1];
+  var _cm=React.useState(init.coachmsg||""),coachmsg=_cm[0],setCoachmsg=_cm[1];
+  var _ss=React.useState(saved?"Restored from last session":""),saveStatus=_ss[0],setSaveStatus=_ss[1];
+
+  function updG(setter,prev,field,val){var o={};for(var k in prev)o[k]=prev[k];o[field]=val;setter(o);}
+
+  function doSave(s){
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify({step:s,hdr:hdr,g1:g1,g2:g2,g2active:g2active,accountability:accountability,coachmsg:coachmsg,at:new Date().toISOString()}));}catch(e){}
+    setSaveStatus("Saved "+new Date().toLocaleTimeString());
+  }
+  function saveNow(){doSave(step);}
+  function clearSaved(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}setSaveStatus("Cleared");}
+
+  React.useEffect(function(){
+    var iv=setInterval(function(){
+      if(hdr.name||g1.statement){doSave(step);}
+    },5000);
+    return function(){clearInterval(iv);};
+  });
+
+  function downloadPDF(){
+    var el=document.getElementById("summary-view");if(!el)return;
+    var safeName=(hdr.name||"participant").replace(/[^a-zA-Z0-9]/g,"_");
+    html2pdf().set({margin:[0.5,0.6],filename:"Goals_"+safeName+".pdf",image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"in",format:"letter",orientation:"portrait"}}).from(el).save();
+  }
+
+  /* ── Progress bar ── */
+  var bar=h("div",{style:{display:"flex",gap:4,marginBottom:24}},
+    STEPS.map(function(lb,i){return h("div",{key:i,style:{flex:1,textAlign:"center"}},
+      h("div",{style:{height:3,borderRadius:2,background:i<=step?"var(--color-text-info)":"var(--color-border-tertiary)",marginBottom:4}}),
+      h("span",{style:{fontSize:11,color:i===step?"var(--color-text-info)":"var(--color-text-tertiary)",fontWeight:i===step?500:400}},lb));}));
+
+  var content=null;
+  var hdrOk=hdr.name.trim()&&hdr.role.trim()&&hdr.transition.trim();
+
+  /* ── Step 0: Your info ── */
+  if(step===0){
+    content=h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 4px"}},"About you"),
+      h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:"0 0 16px"}},"All fields required. This carries through to your final goals document."),
+      h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"Name"),
+      h("input",{type:"text",value:hdr.name,onChange:function(e){setHdr({name:e.target.value,role:hdr.role,transition:hdr.transition});},style:{marginBottom:12},placeholder:"Your name"}),
+      h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"Role and company"),
+      h("input",{type:"text",value:hdr.role,onChange:function(e){setHdr({name:hdr.name,role:e.target.value,transition:hdr.transition});},style:{marginBottom:12},placeholder:"e.g., Sr Dir TPM, GitLab"}),
+      h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"Your Day 1 leadership transition statement"),
+      h("textarea",{value:hdr.transition,onChange:function(e){setHdr({name:hdr.name,role:hdr.role,transition:e.target.value});},placeholder:"Paste your transition statement from Day 1..."}));
+  }
+
+  /* ── Step 1: Goal 1 - The shift ── */
+  if(step===1){
+    content=h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 4px"}},"Goal 1: The leadership shift"),
+      h("p",{style:{fontSize:14,color:"var(--color-text-secondary)",margin:"0 0 12px"}},"What changes about how you lead over the next 5 months?"),
+      h("div",{className:"frame-box"},"This is about a leadership shift, not a job-performance outcome. Your organization has goals for you. This exercise asks: what do YOU want to be different about how you show up as a leader? The goal should be something that, if you achieved it, would make your transition statement real."),
+      h("div",{className:"warning-box"},"Watch for this: if your goal sounds like a deliverable ('launch the AI strategy,' 'ship the platform migration'), that's an outcome your org wants from you. Ask yourself: what's the leadership shift inside it? 'I want to lead cross-functional alignment without relying on my VP to broker it' is a leadership goal. 'I want to ship the platform' is not."),
+
+      h("div",{className:"sub-q"},
+        h("p",{className:"sub-q-label"},"1. The shift in one sentence"),
+        h("p",{className:"sub-q-prompt"},"In one sentence, what's the leadership shift you want to be visibly different by Month 5?"),
+        h("p",{className:"sub-q-tip"},"e.g., \"I lead strategic conversations with senior stakeholders with confidence, without over-preparing or deferring to my VP.\" Not: \"I get promoted.\""),
+        h("input",{type:"text",value:g1.statement,onChange:function(e){updG(setG1,g1,"statement",e.target.value);},placeholder:"The leadership shift I want to make..."})),
+
+      h("div",{className:"sub-q"},
+        h("p",{className:"sub-q-label"},"2. What's observably different at Month 5?"),
+        h("p",{className:"sub-q-prompt"},"If someone shadowed you in October vs. today, what specific behavior would be different? Be concrete -- not 'I'm more confident' but what confidence looks like in action."),
+        h("p",{className:"sub-q-tip"},"e.g., \"I open cross-functional meetings by framing the decision, not by presenting background. I push back on my skip-level when I disagree, in the moment, not after.\""),
+        h("textarea",{value:g1.observable,onChange:function(e){updG(setG1,g1,"observable",e.target.value);},placeholder:"The specific behaviors that will be different..."})),
+
+      h("div",{className:"sub-q"},
+        h("p",{className:"sub-q-label"},"3. Who else will notice the change?"),
+        h("p",{className:"sub-q-prompt"},"Name 1-2 specific people who would independently observe this shift. If no one else would notice, the goal isn't behavioral enough."),
+        h("input",{type:"text",value:g1.whonotices,onChange:function(e){updG(setG1,g1,"whonotices",e.target.value);},placeholder:"e.g., My skip-level (she'd see me framing decisions differently); my cross-functional peer in Product"})),
+
+      h("div",{className:"benchmark-box"},
+        h("p",{style:{fontSize:12,fontWeight:500,color:"var(--color-text-info)",margin:"0 0 4px"}},"What a strong goal looks like"),
+        h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:0,lineHeight:1.5}},"It's behavioral, not just outcome-based. It's tied to the transition statement. It's specific enough that you can name what 'different' looks like. Someone else can independently observe whether it's happening. It closes a real gap from your resource mapping.")));
+  }
+
+  /* ── Step 2: Goal 1 - Why this ── */
+  if(step===2){
+    content=h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 4px"}},"Goal 1: Why this goal"),
+      h("p",{style:{fontSize:14,color:"var(--color-text-secondary)",margin:"0 0 12px"}},"Connect this goal to your transition statement and to a resource gap from Exercise 2."),
+      h("div",{className:"frame-box"},"A goal that isn't connected to your transition statement is a nice-to-have. A goal that doesn't close a resource gap is abstract. The strongest goals do both: they move you toward the leader you described in your transition statement AND they close a specific gap you identified in your resource mapping."),
+
+      hdr.transition?h("div",{className:"card",style:{marginBottom:16}},
+        h("p",{style:{fontSize:11,color:"var(--color-text-tertiary)",textTransform:"uppercase",letterSpacing:"0.5px",margin:"0 0 4px"}},"Your transition statement"),
+        h("p",{style:{fontSize:13,margin:0,fontStyle:"italic",lineHeight:1.5}},"\""+hdr.transition+"\"")):null,
+
+      h("div",{className:"sub-q"},
+        h("p",{className:"sub-q-label"},"1. Connection to your transition statement"),
+        h("p",{className:"sub-q-prompt"},"How does achieving this goal make your transition statement real? Walk through the link specifically."),
+        h("p",{className:"sub-q-tip"},"e.g., \"My transition is from execution-focused to strategic. This goal forces me to practice leading with strategy in cross-functional rooms, which is exactly the shift my transition describes.\""),
+        h("textarea",{value:g1.transition,onChange:function(e){updG(setG1,g1,"transition",e.target.value);},placeholder:"This goal connects to my transition because..."})),
+
+      h("div",{className:"sub-q"},
+        h("p",{className:"sub-q-label"},"2. Resource gap this goal closes"),
+        h("p",{className:"sub-q-prompt"},"Look at your Exercise 2 resource map. Which gap does this goal directly address? Name the specific resource category (Relationships, Access, Credibility, Sponsorship, or Visibility) and the gap."),
+        h("p",{className:"sub-q-tip"},"e.g., \"This closes my Visibility gap -- my work doesn't travel beyond my function. By leading cross-functional conversations, my strategic thinking becomes visible to the people who shape my trajectory.\""),
+        h("textarea",{value:g1.gapclosed,onChange:function(e){updG(setG1,g1,"gapclosed",e.target.value);},placeholder:"The resource gap this closes is..."})));
+  }
+
+  /* ── Step 3: Goal 1 - Monthly arc ── */
+  if(step===3){
+    content=h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 4px"}},"Goal 1: Monthly arc"),
+      h("p",{style:{fontSize:14,color:"var(--color-text-secondary)",margin:"0 0 12px"}},"Sketch what progress looks like month by month. This isn't a project plan -- it's a developmental arc."),
+      h("div",{className:"frame-box"},"Leadership shifts don't happen in a straight line. The arc usually goes: noticing a pattern, experimenting with a different approach, getting at least one real rep, adjusting based on what you learn, and finally demonstrating the shift visibly. Use that rhythm to draft your milestones, then edit them to fit your reality."),
+
+      g1.statement?h("div",{className:"card",style:{marginBottom:16}},
+        h("p",{style:{fontSize:11,color:"var(--color-text-tertiary)",textTransform:"uppercase",letterSpacing:"0.5px",margin:"0 0 4px"}},"Your goal"),
+        h("p",{style:{fontSize:13,margin:0,lineHeight:1.5}},g1.statement)):null,
+
+      MILESTONE_HINTS.map(function(m,i){
+        var key="m"+(i+1);
+        return h("div",{key:key,className:"milestone-row"},
+          h("div",{style:{minWidth:36}},
+            h("span",{className:"milestone-label"},m.month)),
+          h("div",{style:{flex:1}},
+            h("p",{className:"milestone-hint"},m.hint),
+            h("input",{type:"text",value:g1[key],onChange:function(e){updG(setG1,g1,key,e.target.value);},placeholder:"What does progress look like this month?"})));
+      }));
+  }
+
+  /* ── Step 4: Goal 2 (optional) ── */
+  if(step===4){
+    content=h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 4px"}},"Goal 2 (optional)"),
+      h("p",{style:{fontSize:14,color:"var(--color-text-secondary)",margin:"0 0 12px"}},"A second goal is encouraged but not required. Don't add one just to fill space."),
+      h("div",{className:"frame-box"},"If you have a second leadership shift that's genuinely distinct from Goal 1, add it here. If Goal 1 already captures the main thing, skip this step. Two weak goals are worse than one strong one. The test: if you could only work on one goal for 5 months, would you still want this second one?"),
+
+      !g2active?h("div",{style:{textAlign:"center",padding:"20px 0"}},
+        h("button",{onClick:function(){setG2active(true);},style:{fontWeight:500}},"Add a second goal"),
+        h("p",{style:{fontSize:12,color:"var(--color-text-tertiary)",margin:"8px 0 0"}},"Or just click Continue to skip.")):
+
+      h("div",null,
+        h("div",{className:"sub-q"},
+          h("p",{className:"sub-q-label"},"The shift in one sentence"),
+          h("input",{type:"text",value:g2.statement,onChange:function(e){updG(setG2,g2,"statement",e.target.value);},placeholder:"The second leadership shift I want to make..."})),
+        h("div",{className:"sub-q"},
+          h("p",{className:"sub-q-label"},"What's observably different at Month 5?"),
+          h("textarea",{value:g2.observable,onChange:function(e){updG(setG2,g2,"observable",e.target.value);},placeholder:"The specific behaviors that will be different...",style:{minHeight:48}})),
+        h("div",{className:"sub-q"},
+          h("p",{className:"sub-q-label"},"Who else will notice?"),
+          h("input",{type:"text",value:g2.whonotices,onChange:function(e){updG(setG2,g2,"whonotices",e.target.value);},placeholder:"1-2 specific people"})),
+        h("div",{className:"sub-q"},
+          h("p",{className:"sub-q-label"},"Connection to transition statement"),
+          h("textarea",{value:g2.transition,onChange:function(e){updG(setG2,g2,"transition",e.target.value);},placeholder:"This goal connects to my transition because...",style:{minHeight:48}})),
+        h("div",{className:"sub-q"},
+          h("p",{className:"sub-q-label"},"Resource gap this closes"),
+          h("input",{type:"text",value:g2.gapclosed,onChange:function(e){updG(setG2,g2,"gapclosed",e.target.value);},placeholder:"e.g., Sponsorship -- I have no active sponsors above Director level"})),
+        h("p",{style:{fontSize:13,fontWeight:500,margin:"16px 0 8px",color:"var(--color-text-secondary)"}},"Monthly arc"),
+        MILESTONE_HINTS.map(function(m,i){
+          var key="m"+(i+1);
+          return h("div",{key:key,className:"milestone-row"},
+            h("div",{style:{minWidth:36}},h("span",{className:"milestone-label"},m.month)),
+            h("div",{style:{flex:1}},
+              h("p",{className:"milestone-hint"},m.hint),
+              h("input",{type:"text",value:g2[key],onChange:function(e){updG(setG2,g2,key,e.target.value);},placeholder:"What does progress look like this month?"})));
+        }),
+        h("div",{style:{marginTop:12}},
+          h("button",{onClick:function(){setG2active(false);setG2(emptyGoal());},style:{fontSize:12,color:"var(--color-text-tertiary)",border:"none",background:"none",textDecoration:"underline",cursor:"pointer",padding:0}},"Remove Goal 2"))));
+  }
+
+  /* ── Step 5: Accountability & Coach message ── */
+  if(step===5){
+    content=h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 4px"}},"Accountability & coach message"),
+      h("p",{style:{fontSize:14,color:"var(--color-text-secondary)",margin:"0 0 12px"}},"Name who holds you accountable and draft the message your coach will read before your first session."),
+
+      h("div",{className:"sub-q"},
+        h("p",{className:"sub-q-label"},"Accountability partner"),
+        h("p",{className:"sub-q-prompt"},"Name one person from your stakeholder map (Exercise 1) who you're willing to ask to hold you accountable for this goal. This should be someone who will see the shift -- or its absence -- in real interactions with you."),
+        h("p",{className:"sub-q-tip"},"This isn't your coach. It's a stakeholder who interacts with you regularly enough to notice whether you're showing up differently. Ideally someone from your 'priority relationships' in Exercise 1."),
+        h("input",{type:"text",value:accountability,onChange:function(e){setAccountability(e.target.value);},placeholder:"e.g., Sarah Kim, my cross-functional peer in Product -- she'll see whether I'm framing decisions differently"})),
+
+      h("div",{className:"sub-q",style:{marginTop:24}},
+        h("p",{className:"sub-q-label"},"Message to your coach"),
+        h("p",{className:"sub-q-prompt"},"Your coach will read this before your first 1:1 session. Write 3-5 sentences covering: the goal you most want them to hold you accountable for, why it matters now, where you expect to need pushback, and where you expect to need encouragement."),
+        h("div",{className:"benchmark-box",style:{margin:"8px 0 12px"}},
+          h("p",{style:{fontSize:12,fontWeight:500,color:"var(--color-text-info)",margin:"0 0 4px"}},"Starter template"),
+          h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:0,lineHeight:1.6}},"\"Coach, the goal I most want you to hold me accountable for is ____. The reason this matters now is ____. Where I expect to need pushback from you is ____. Where I expect to need encouragement is ____.\"")),
+        h("textarea",{value:coachmsg,onChange:function(e){setCoachmsg(e.target.value);},placeholder:"Write your message to your coach here...",style:{minHeight:100}})));
+  }
+
+  /* ── Step 6: Summary ── */
+  if(step===6){
+    function goalCard(label,g,showMilestones){
+      if(!g.statement)return null;
+      return h("div",{style:{marginBottom:20}},
+        h("h3",{style:{fontSize:15,fontWeight:500,margin:"0 0 10px"}},label),
+        h("div",{className:"card"},
+          h("p",{style:{fontSize:14,fontWeight:500,margin:"0 0 8px",lineHeight:1.4}},g.statement),
+
+          h("div",{style:{marginBottom:6}},
+            h("span",{style:{fontSize:11,color:"var(--color-text-tertiary)",textTransform:"uppercase",letterSpacing:"0.5px"}},"OBSERVABLE AT M5"),
+            h("p",{style:{fontSize:13,margin:"2px 0",lineHeight:1.4}},g.observable||"--")),
+
+          h("div",{style:{marginBottom:6}},
+            h("span",{style:{fontSize:11,color:"var(--color-text-tertiary)",textTransform:"uppercase",letterSpacing:"0.5px"}},"WHO NOTICES"),
+            h("p",{style:{fontSize:13,margin:"2px 0",lineHeight:1.4}},g.whonotices||"--")),
+
+          h("div",{style:{marginBottom:6}},
+            h("span",{style:{fontSize:11,color:"var(--color-text-tertiary)",textTransform:"uppercase",letterSpacing:"0.5px"}},"TRANSITION CONNECTION"),
+            h("p",{style:{fontSize:13,margin:"2px 0",lineHeight:1.4}},g.transition||"--")),
+
+          h("div",{style:{marginBottom:6}},
+            h("span",{style:{fontSize:11,color:"var(--color-text-tertiary)",textTransform:"uppercase",letterSpacing:"0.5px"}},"RESOURCE GAP CLOSED"),
+            h("p",{style:{fontSize:13,margin:"2px 0",lineHeight:1.4}},g.gapclosed||"--")),
+
+          showMilestones?h("div",{style:{marginTop:8,paddingTop:8,borderTop:"0.5px solid var(--color-border-tertiary)"}},
+            h("span",{style:{fontSize:11,color:"var(--color-text-tertiary)",textTransform:"uppercase",letterSpacing:"0.5px"}},"MONTHLY ARC"),
+            [1,2,3,4,5].map(function(n){
+              var v=g["m"+n];
+              return v?h("div",{key:n,style:{display:"flex",gap:8,marginTop:4}},
+                h("span",{style:{fontSize:12,fontWeight:500,color:"var(--color-text-info)",minWidth:24}},"M"+n),
+                h("span",{style:{fontSize:12,color:"var(--color-text-primary)"}},v)):null;
+            })):null));
+    }
+
+    content=h("div",null,
+      h("div",{id:"summary-view",style:{background:"var(--color-background-primary)",border:"0.5px solid var(--color-border-tertiary)",borderRadius:"var(--border-radius-lg)",padding:"1.25rem"}},
+        h("h2",{style:{fontSize:18,fontWeight:500,margin:"0 0 4px"}},"5-month leadership goals"),
+        h("p",{style:{fontSize:14,color:"var(--color-text-secondary)",margin:"0 0 2px"}},hdr.name+(hdr.role?" -- "+hdr.role:"")),
+        hdr.transition?h("p",{style:{fontSize:13,color:"var(--color-text-tertiary)",margin:"0 0 16px",fontStyle:"italic"}},"\""+hdr.transition+"\""):null,
+
+        goalCard("Goal 1",g1,true),
+        g2active&&g2.statement?goalCard("Goal 2",g2,true):null,
+
+        accountability?h("div",{style:{marginTop:16}},
+          h("span",{style:{fontSize:11,color:"var(--color-text-tertiary)",textTransform:"uppercase",letterSpacing:"0.5px"}},"ACCOUNTABILITY PARTNER"),
+          h("p",{style:{fontSize:13,margin:"2px 0",lineHeight:1.4}},accountability)):null,
+
+        coachmsg?h("div",{style:{marginTop:16,background:"var(--color-background-info)",borderRadius:"var(--border-radius-md)",padding:"12px 16px"}},
+          h("p",{style:{fontSize:12,fontWeight:500,color:"var(--color-text-info)",margin:"0 0 4px"}},"Message to my coach"),
+          h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:0,lineHeight:1.5,whiteSpace:"pre-wrap"}},coachmsg)):null),
+
+      h("div",{style:{display:"flex",gap:8,marginTop:16}},
+        h("button",{onClick:downloadPDF,style:{flex:1,fontWeight:500}},"Download as PDF")));
+  }
+
+  /* ── Navigation ── */
+  var dis=step===0&&!hdrOk;
+  var nav=h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:24}},
+    step>0?h("button",{onClick:function(){saveNow();setStep(step-1);}},"Back"):h("div"),
+    h("div",{style:{display:"flex",alignItems:"center",gap:12}},
+      saveStatus?h("span",{style:{fontSize:11,color:"var(--color-text-tertiary)"}},saveStatus):null,
+      step<6?h("button",{disabled:dis,style:dis?{opacity:0.4,cursor:"not-allowed"}:{},onClick:function(){if(dis)return;saveNow();setStep(step+1);}},"Continue"):null));
+
+  var freshLink=saved&&step===0?h("div",{style:{marginTop:12,textAlign:"center"}},
+    h("button",{onClick:function(){
+      clearSaved();setHdr({name:"",role:"",transition:""});setG1(emptyGoal());setG2(emptyGoal());setG2active(false);setAccountability("");setCoachmsg("");setStep(0);
+    },style:{fontSize:12,color:"var(--color-text-tertiary)",background:"none",border:"none",textDecoration:"underline",cursor:"pointer",padding:0}},
+    "Start fresh (clear saved progress)")):null;
+
+  return h("div",{style:{maxWidth:680,margin:"0 auto"}},bar,content,nav,freshLink);
+}
+ReactDOM.render(h(App),document.getElementById("app"));
+</script>
+</body>
+</html>

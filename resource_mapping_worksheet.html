@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXT Resource Mapping Worksheet</title>
+<style>
+  :root {
+    --color-text-primary: #1a1a1a;
+    --color-text-secondary: #666;
+    --color-text-tertiary: #999;
+    --color-text-info: #185FA5;
+    --color-text-warning: #854F0B;
+    --color-background-primary: #fff;
+    --color-background-secondary: #f5f5f0;
+    --color-background-info: #E6F1FB;
+    --color-background-warning: #FEF3E0;
+    --color-border-tertiary: rgba(0,0,0,0.12);
+    --color-border-secondary: rgba(0,0,0,0.2);
+    --color-border-info: #85B7EB;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: var(--font-sans); margin: 0; padding: 40px 20px; background: #fafaf7; color: var(--color-text-primary); }
+  #app { max-width: 720px; margin: 0 auto; }
+  input[type="text"], textarea, select {
+    font-family: var(--font-sans); font-size: 14px; padding: 8px 10px;
+    border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md);
+    background: var(--color-background-primary); color: var(--color-text-primary);
+    outline: none; transition: border-color 0.15s; width: 100%;
+  }
+  input[type="text"]:focus, textarea:focus { border-color: var(--color-text-info); }
+  textarea { min-height: 56px; resize: vertical; }
+  button {
+    font-family: var(--font-sans); font-size: 14px; padding: 8px 16px;
+    border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md);
+    background: transparent; color: var(--color-text-primary); cursor: pointer;
+  }
+  button:hover { background: var(--color-background-secondary); }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button:disabled:hover { background: transparent; }
+  .header-bar { text-align: center; margin-bottom: 32px; }
+  .header-bar h1 { font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+  .header-bar p { font-size: 13px; color: var(--color-text-tertiary); margin: 0; }
+  .sub-q { margin-bottom: 20px; }
+  .sub-q-label { font-size: 14px; font-weight: 500; margin: 0 0 4px; }
+  .sub-q-prompt { font-size: 13px; color: var(--color-text-secondary); margin: 0 0 6px; line-height: 1.5; }
+  .sub-q-tip { font-size: 12px; color: var(--color-text-tertiary); margin: 0 0 8px; line-height: 1.5; font-style: italic; }
+  .benchmark-box {
+    background: var(--color-background-info); border-radius: var(--border-radius-md); padding: 12px 16px; margin: 20px 0 16px;
+  }
+  .frame-box {
+    font-size: 13px; color: var(--color-text-secondary); line-height: 1.5;
+    background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 14px; margin: 0 0 20px;
+  }
+  .name-row { display: flex; gap: 8; align-items: flex-start; margin-bottom: 6px; }
+  .name-row input { flex: 1; }
+  .card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 16px; margin-bottom: 10px; }
+  .info-box { background: var(--color-background-info); border-radius: var(--border-radius-md); padding: 12px 16px; margin-bottom: 16px; }
+  .summary-table { width: 100%; font-size: 13px; border-collapse: collapse; }
+  .summary-table th { text-align: left; padding: 6px 8px; font-weight: 500; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-secondary); }
+  .summary-table td { padding: 8px; border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: top; }
+</style>
+</head>
+<body>
+<div class="header-bar">
+  <h1>NEXT Resource Mapping</h1>
+  <p>Exercise 2 -- Day 2 AI-Guided Block</p>
+  <p style="margin-top:6px;font-size:12px;color:#bbb;">Your work is saved automatically in this browser. You can close and come back.</p>
+</div>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+var h=React.createElement;
+
+/* ───────── Category definitions ───────── */
+var CATS=[
+  {
+    key:"relationships", title:"Relationships",
+    subtitle:"Is your network resourced for where you're going?",
+    frame:"In Exercise 1 you mapped who your stakeholders are. This is a different question. Here you're checking whether your network has the right shape for your next level, or whether you're still running on the network you built for your current role.",
+    questions:[
+      {key:"hardadvice",label:"1. Hard-advice peers",type:"names",
+        prompt:"Name 3 people outside your direct reporting chain you'd call before a hard career decision.",
+        tip:"Not people you'd call for emotional support. People whose judgment you trust on career-shaping moves. If fewer than 3 come to mind, that's the data point."},
+      {key:"crossfunc",label:"2. Cross-functional reach",type:"names",
+        prompt:"Name 2 people in functions outside yours who could describe your work accurately to a third person.",
+        tip:"If no one outside your function can explain what you do and why it matters, your work isn't traveling."},
+      {key:"political",label:"3. Unfiltered reads",type:"text",
+        prompt:"Who gives you an honest, unfiltered read on organizational dynamics? Who tells you what's really happening?",
+        placeholder:"e.g., My chief of staff who hears everything; a peer in Sales who tells me when my team's reputation shifts"}
+    ],
+    benchmark:"Leaders at the level above yours typically have: strategic peers in 3+ functions they can call before a hard decision, relationships 2+ levels above them outside their direct chain, at least one cross-company peer for outside perspective, and someone who gives them unfiltered organizational intelligence.",
+    gapPrompt:"Comparing your answers above to the benchmark, what kinds of relationships are thin or missing?"
+  },
+  {
+    key:"access", title:"Access",
+    subtitle:"What rooms are you in, and what rooms are you missing?",
+    frame:"Access means the conversations where decisions get made. Not just meetings you attend, but places where you have a voice and your input shapes outcomes.",
+    questions:[
+      {key:"current",label:"1. Rooms you're in now",type:"textarea",
+        prompt:"List the recurring meetings, forums, or decision tables where you have real input -- not just a seat.",
+        placeholder:"e.g., Weekly product review (I present and shape priorities)\nMonthly leadership sync (I have a voice)\nSkip-level 1:1 with my VP (monthly)"},
+      {key:"gained",label:"2. Access you gained recently",type:"text",
+        prompt:"What access did you gain in the last 18 months? How did you get it?",
+        placeholder:"e.g., Got invited to quarterly portfolio review after my skip-level saw my strategic plan"},
+      {key:"missing",label:"3. Rooms you're not in",type:"text",
+        prompt:"What conversations happen without you that directly affect your scope, budget, or trajectory?",
+        placeholder:"e.g., Headcount allocation happens in a finance meeting I'm not part of"}
+    ],
+    benchmark:"Leaders at the level above yours typically sit in: portfolio and investment reviews, cross-functional leadership meetings, talent calibration sessions, and have regular access to executives 2+ levels above them.",
+    gapPrompt:"Which missing room or conversation would most change your ability to lead at the next level?"
+  },
+  {
+    key:"credibility", title:"Credibility",
+    subtitle:"What story travels about you, and is it the right one?",
+    frame:"Credibility isn't 'people think I do good work.' It's whether the right people can articulate specific proof points about your impact, in their own words, without you in the room.",
+    questions:[
+      {key:"proofpoints",label:"1. Your top 3 proof points",type:"textarea",
+        prompt:"What are the 3 things you've done that best demonstrate your leadership impact? Not just execution -- leadership.",
+        placeholder:"1. Led the infrastructure turnaround -- team went from last in satisfaction to top quartile\n2. Built the cross-org data strategy that three teams now use\n3. Managed the reorg without losing anyone on the team"},
+      {key:"skiplevel",label:"2. The story your skip-level tells",type:"text",
+        prompt:"If your skip-level had to defend your promotion in calibration next week, what would they say? Are those the right things?",
+        placeholder:"e.g., She turned around the infra team and built the data strategy. (But they wouldn't mention the cross-org partnership I led.)"},
+      {key:"invisible",label:"3. What's missing from the story",type:"text",
+        prompt:"What have you done that matters for your next level but no one above you knows about?",
+        placeholder:"e.g., I brokered the partnership with the ML team that unblocked their Q3 deliverable, but my VP doesn't know"}
+    ],
+    benchmark:"Leaders at the level above yours carry: a clear leadership narrative (not just an execution track record), impact that visibly spans beyond their own team, and proof points that others repeat without being prompted.",
+    gapPrompt:"Where is your credibility story incomplete or invisible to the people who matter?"
+  },
+  {
+    key:"sponsorship", title:"Sponsorship",
+    subtitle:"Who carries your name into rooms you're not in?",
+    frame:"You identified sponsors in Exercise 1. Here you're assessing whether your sponsorship is adequate for your next level -- not who they are, but whether you have enough, in the right places. Mentors advise you when you ask. Sponsors put their credibility on the line for yours without being asked. That's the line.",
+    questions:[
+      {key:"confirmed",label:"1. Confirmed sponsorship",type:"textarea",
+        prompt:"How many times in the last 12 months can you CONFIRM someone advocated for you in a room you weren't in? Describe each instance.",
+        placeholder:"e.g., My VP mentioned my name in the talent review last quarter -- I know because a colleague told me afterward.\n\n(If you can't name a single confirmed instance, write that. It's the most important data point in this exercise.)"},
+      {key:"reach",label:"2. Sponsor reach",type:"text",
+        prompt:"Do your current sponsors have reach where it matters? Are they in the rooms where decisions about your trajectory are made?",
+        placeholder:"e.g., My main sponsor is a Director, but promo decisions happen at VP level -- she doesn't have a seat there"},
+      {key:"activation",label:"3. Activation gap",type:"text",
+        prompt:"Who knows your work well enough to sponsor you but hasn't been asked or activated?",
+        placeholder:"e.g., The VP of Platform who praised my Q2 work directly to me but hasn't carried it into leadership conversations"}
+    ],
+    benchmark:"Leaders at the level above yours typically have 2-3 active sponsors across different parts of the organization, with at least one sponsor who sits in talent or promotion decisions. Their sponsors are at or above the level that makes decisions about their trajectory.",
+    gapPrompt:"What's the gap between the sponsorship you have and what your next level requires? If the answer is 'I have no real sponsorship,' write that."
+  },
+  {
+    key:"visibility", title:"Visibility",
+    subtitle:"Does your work reach the people who make decisions about your trajectory?",
+    frame:"Visibility isn't self-promotion. It's whether your impact is known by the people who shape your scope, resources, and advancement. If your work doesn't travel, it doesn't count toward your next level.",
+    questions:[
+      {key:"whosees",label:"1. Who sees your work",type:"names",
+        prompt:"Outside your direct team, name 2-3 people who could describe what you shipped or led this year.",
+        tip:"If the list is short or the names are all within your own function, that tells you something about how far your work travels."},
+      {key:"howtravels",label:"2. How your work travels",type:"text",
+        prompt:"When you do something significant, how does it become known beyond your team? Does it travel on its own, or do you have to push it?",
+        placeholder:"e.g., My last big win got mentioned in the all-hands, but the narrative was owned by my peer, not me"},
+      {key:"invisible",label:"3. Where you're invisible",type:"text",
+        prompt:"Where is your work invisible or misattributed? Whose perception of you is based on outdated information?",
+        placeholder:"e.g., The CTO still thinks of me as the person who ran the small backend team, not the leader of the platform org"}
+    ],
+    benchmark:"Leaders at the level above yours have their work known by: their skip-level and peers, cross-functional partners, and at least one layer of senior leadership outside their direct chain. Their impact narrative is current, accurate, and travels without them having to push it.",
+    gapPrompt:"Where are you invisible to the people who matter most for your trajectory?"
+  }
+];
+
+var STEPS=["Your info","Relationships","Access","Credibility","Sponsorship","Visibility","Priority gaps","Your resource map"];
+var SAVE_KEY="next_resource_map_v2";
+
+function loadSaved(){try{var r=localStorage.getItem(SAVE_KEY);if(r)return JSON.parse(r);}catch(e){}return null;}
+
+/* ───────── Utility: deep clone data ───────── */
+function cloneD(d){
+  var o={};
+  for(var ck in d){
+    o[ck]={};
+    for(var qk in d[ck]){
+      var v=d[ck][qk];
+      if(Array.isArray(v)) o[ck][qk]=v.map(function(x){return{name:x.name,role:x.role};});
+      else o[ck][qk]=v;
+    }
+  }
+  return o;
+}
+
+/* ───────── Build initial empty state ───────── */
+function initData(){
+  var d={};
+  CATS.forEach(function(cat){
+    d[cat.key]={gap:""};
+    cat.questions.forEach(function(q){
+      d[cat.key][q.key] = q.type==="names" ? [] : "";
+    });
+  });
+  return d;
+}
+
+function App(){
+  var saved=React.useState(function(){return loadSaved();})[0];
+  var _step=React.useState(saved?saved.step||0:0),step=_step[0],setStep=_step[1];
+  var _hdr=React.useState(saved?saved.hdr||{name:"",role:"",transition:""}:{name:"",role:"",transition:""}),hdr=_hdr[0],setHdr=_hdr[1];
+  var _data=React.useState(saved?saved.data||initData():initData()),data=_data[0],setData=_data[1];
+  var emptyGaps=[{label:"",why:"",move:""},{label:"",why:"",move:""},{label:"",why:"",move:""}];
+  var _gaps=React.useState(saved?saved.gaps||emptyGaps:emptyGaps),gaps=_gaps[0],setGaps=_gaps[1];
+  var _ss=React.useState(saved?"Restored from last session":""),saveStatus=_ss[0],setSaveStatus=_ss[1];
+
+  /* ── State updaters ── */
+  function updField(catKey,qKey,val){
+    setData(function(prev){var n=cloneD(prev);n[catKey][qKey]=val;return n;});
+  }
+  function addName(catKey,qKey){
+    setData(function(prev){var n=cloneD(prev);n[catKey][qKey]=n[catKey][qKey].concat([{name:"",role:""}]);return n;});
+  }
+  function updName(catKey,qKey,idx,field,val){
+    setData(function(prev){
+      var n=cloneD(prev);var arr=n[catKey][qKey];
+      arr[idx]=field==="name"?{name:val,role:arr[idx].role}:{name:arr[idx].name,role:val};
+      return n;
+    });
+  }
+  function remName(catKey,qKey,idx){
+    setData(function(prev){var n=cloneD(prev);n[catKey][qKey]=n[catKey][qKey].filter(function(_,i){return i!==idx;});return n;});
+  }
+  function updGap(i,field,val){
+    setGaps(function(p){var a=p.slice();a[i]={};for(var f in p[i])a[i][f]=p[i][f];a[i][field]=val;return a;});
+  }
+
+  /* ── Save / restore ── */
+  function doSave(s,h2,d,g){
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify({step:s,hdr:h2,data:d,gaps:g,at:new Date().toISOString()}));}catch(e){}
+    setSaveStatus("Saved "+new Date().toLocaleTimeString());
+  }
+  function saveNow(){doSave(step,hdr,data,gaps);}
+  function clearSaved(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}setSaveStatus("Cleared");}
+
+  React.useEffect(function(){
+    var iv=setInterval(function(){
+      if(hdr.name||CATS.some(function(cat){return cat.questions.some(function(q){var v=data[cat.key][q.key];return Array.isArray(v)?v.length>0:!!v;});})){
+        doSave(step,hdr,data,gaps);
+      }
+    },5000);
+    return function(){clearInterval(iv);};
+  });
+
+  /* ── Text export builder ── */
+  function buildTxt(){
+    var t="RESOURCE GAP MAP\n"+hdr.name+(hdr.role?" -- "+hdr.role:"")+"\n";
+    if(hdr.transition) t+="Transition statement: \""+hdr.transition+"\"\n";
+    t+="\n";
+    CATS.forEach(function(cat){
+      t+=cat.title.toUpperCase()+"\n";
+      cat.questions.forEach(function(q){
+        var v=data[cat.key][q.key];
+        t+="  "+q.label+": ";
+        if(Array.isArray(v)){
+          var names=v.filter(function(x){return x.name.trim();});
+          t+=names.length===0?"(none)\n":names.map(function(x){return x.name+(x.role?", "+x.role:"");}).join("; ")+"\n";
+        } else {
+          t+=(v||"(not filled)")+"\n";
+        }
+      });
+      t+="  Gap: "+(data[cat.key].gap||"(not filled)")+"\n\n";
+    });
+    t+="PRIORITY GAPS\n";
+    gaps.forEach(function(g,i){
+      if(g.label){
+        t+="  Gap "+(i+1)+": "+g.label+"\n";
+        if(g.why) t+="    Why this blocks my transition: "+g.why+"\n";
+        if(g.move) t+="    First move: "+g.move+"\n";
+      }
+    });
+    return t;
+  }
+
+  function downloadPDF(){
+    var el=document.getElementById("summary-view");if(!el)return;
+    var safeName=(hdr.name||"participant").replace(/[^a-zA-Z0-9]/g,"_");
+    html2pdf().set({margin:[0.5,0.6],filename:"Resource_Map_"+safeName+".pdf",image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"in",format:"letter",orientation:"portrait"}}).from(el).save();
+  }
+
+  /* ───────── Render helpers ───────── */
+  function renderNames(catKey,qKey,items){
+    var entries=items.map(function(x,i){
+      return h("div",{key:i,className:"name-row"},
+        h("input",{type:"text",placeholder:"Name",value:x.name,onChange:function(ev){updName(catKey,qKey,i,"name",ev.target.value);},style:{flex:1}}),
+        h("input",{type:"text",placeholder:"Role / company",value:x.role,onChange:function(ev){updName(catKey,qKey,i,"role",ev.target.value);},style:{flex:1,fontSize:13}}),
+        h("button",{onClick:function(){remName(catKey,qKey,i);},style:{padding:"4px 8px",fontSize:13}},"x"));
+    });
+    return h("div",null,entries,
+      h("button",{onClick:function(){addName(catKey,qKey);},style:{fontSize:13,marginTop:4}},"+ Add"));
+  }
+
+  /* ───────── Progress bar ───────── */
+  var bar=h("div",{style:{display:"flex",gap:4,marginBottom:24}},
+    STEPS.map(function(lb,i){return h("div",{key:i,style:{flex:1,textAlign:"center"}},
+      h("div",{style:{height:3,borderRadius:2,background:i<=step?"var(--color-text-info)":"var(--color-border-tertiary)",marginBottom:4}}),
+      h("span",{style:{fontSize:11,color:i===step?"var(--color-text-info)":"var(--color-text-tertiary)",fontWeight:i===step?500:400}},lb));}));
+
+  var content=null;
+  var hdrOk=hdr.name.trim()&&hdr.role.trim()&&hdr.transition.trim();
+
+  /* ── Step 0: Your info ── */
+  if(step===0){
+    content=h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 4px"}},"About you"),
+      h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:"0 0 16px"}},"All fields required. This carries through to your final resource map."),
+      h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"Name"),
+      h("input",{type:"text",value:hdr.name,onChange:function(e){setHdr({name:e.target.value,role:hdr.role,transition:hdr.transition});},style:{marginBottom:12},placeholder:"Your name"}),
+      h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"Role and company"),
+      h("input",{type:"text",value:hdr.role,onChange:function(e){setHdr({name:hdr.name,role:e.target.value,transition:hdr.transition});},style:{marginBottom:12},placeholder:"e.g., Sr Dir TPM, GitLab"}),
+      h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"Your Day 1 leadership transition statement"),
+      h("textarea",{value:hdr.transition,onChange:function(e){setHdr({name:hdr.name,role:hdr.role,transition:e.target.value});},placeholder:"Paste your transition statement from Day 1..."}));
+  }
+
+  /* ── Steps 1-5: Resource categories ── */
+  if(step>=1&&step<=5){
+    var cat=CATS[step-1];
+    var catData=data[cat.key];
+
+    var questionEls=cat.questions.map(function(q){
+      var val=catData[q.key];
+      var inputEl=null;
+      if(q.type==="names"){
+        inputEl=renderNames(cat.key,q.key,val);
+      } else if(q.type==="textarea"){
+        inputEl=h("textarea",{value:val,onChange:function(e){updField(cat.key,q.key,e.target.value);},placeholder:q.placeholder||"",style:{minHeight:72}});
+      } else {
+        inputEl=h("input",{type:"text",value:val,onChange:function(e){updField(cat.key,q.key,e.target.value);},placeholder:q.placeholder||""});
+      }
+      return h("div",{key:q.key,className:"sub-q"},
+        h("p",{className:"sub-q-label"},q.label),
+        h("p",{className:"sub-q-prompt"},q.prompt),
+        q.tip?h("p",{className:"sub-q-tip"},q.tip):null,
+        inputEl);
+    });
+
+    content=h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 4px"}},cat.title),
+      h("p",{style:{fontSize:14,color:"var(--color-text-secondary)",margin:"0 0 12px"}},cat.subtitle),
+      h("div",{className:"frame-box"},cat.frame),
+      questionEls,
+      h("div",{className:"benchmark-box"},
+        h("p",{style:{fontSize:12,fontWeight:500,color:"var(--color-text-info)",margin:"0 0 4px"}},"What this looks like at the next level"),
+        h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:0,lineHeight:1.5}},cat.benchmark)),
+      h("div",{className:"sub-q"},
+        h("p",{className:"sub-q-label"},"The gap"),
+        h("p",{className:"sub-q-prompt"},cat.gapPrompt),
+        h("textarea",{value:catData.gap,onChange:function(e){updField(cat.key,"gap",e.target.value);},placeholder:"What's thin, missing, or not strong enough for where you're going?"})));
+  }
+
+  /* ── Step 6: Priority gaps ── */
+  if(step===6){
+    var summaryCards=CATS.map(function(cat){
+      var g=data[cat.key].gap;
+      return h("div",{key:cat.key,className:"card",style:{marginBottom:8}},
+        h("p",{style:{fontWeight:500,fontSize:13,margin:"0 0 4px"}},cat.title),
+        g?h("p",{style:{fontSize:12,color:"var(--color-text-primary)",margin:0,lineHeight:1.5}},g)
+          :h("p",{style:{fontSize:12,color:"var(--color-text-tertiary)",margin:0}},"No gap noted"));
+    });
+
+    var gapFields=gaps.map(function(g,i){
+      return h("div",{key:i,style:{background:"var(--color-background-primary)",border:"0.5px solid var(--color-border-tertiary)",borderRadius:"var(--border-radius-md)",padding:"12px 16px",marginBottom:12}},
+        h("p",{style:{fontWeight:500,fontSize:14,margin:"0 0 10px",color:"var(--color-text-secondary)"}},"Priority gap "+(i+1)+(i===2?" (optional)":"")),
+        h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"Which gap?"),
+        h("input",{type:"text",value:g.label,onChange:function(e){updGap(i,"label",e.target.value);},placeholder:"e.g., No real sponsorship above my direct manager",style:{marginBottom:10}}),
+        h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"Why this blocks my transition"),
+        h("textarea",{value:g.why,onChange:function(e){updGap(i,"why",e.target.value);},placeholder:"Connect this to your transition statement. How does this gap hold you back?",style:{marginBottom:10,minHeight:56}}),
+        h("label",{style:{fontSize:13,color:"var(--color-text-secondary)",display:"block",marginBottom:2}},"First move"),
+        h("input",{type:"text",value:g.move,onChange:function(e){updGap(i,"move",e.target.value);},placeholder:"One concrete action you'll take in the next 30 days"}));
+    });
+
+    content=h("div",null,
+      h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 4px"}},"Priority gaps"),
+      h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:"0 0 16px"}},"Review your gaps across all five categories. Pick the 2-3 that, if you don't close them, will block the transition you named on Day 1."),
+      h("div",{className:"info-box",style:{marginBottom:16}},
+        h("p",{style:{fontSize:12,fontWeight:500,color:"var(--color-text-info)",margin:"0 0 4px"}},"How to choose"),
+        h("p",{style:{fontSize:12,color:"var(--color-text-secondary)",lineHeight:1.5}},"Which gaps, if they stay open, make your transition statement impossible? A missing sponsor almost always belongs here. So does invisible credibility. Pick the gaps that are load-bearing for where you're trying to go.")),
+      h("p",{style:{fontSize:13,fontWeight:500,color:"var(--color-text-secondary)",margin:"0 0 8px"}},"Your gaps at a glance"),
+      summaryCards,
+      h("div",{style:{marginTop:20}},gapFields));
+  }
+
+  /* ── Step 7: Summary ── */
+  if(step===7){
+    var catSummaries=CATS.map(function(cat){
+      var cd=data[cat.key];
+      var qSummaries=cat.questions.map(function(q){
+        var v=cd[q.key];
+        var display="";
+        if(Array.isArray(v)){
+          var names=v.filter(function(x){return x.name.trim();});
+          display=names.length===0?"(none)":names.map(function(x){return x.name+(x.role?", "+x.role:"");}).join("; ");
+        } else { display=v||"--"; }
+        return h("div",{key:q.key,style:{marginBottom:4}},
+          h("span",{style:{fontSize:11,color:"var(--color-text-tertiary)",textTransform:"uppercase",letterSpacing:"0.5px"}},q.label.replace(/^\d+\.\s*/,"")),
+          h("p",{style:{fontSize:13,margin:"1px 0",lineHeight:1.4}},display));
+      });
+      return h("div",{key:cat.key,style:{background:"var(--color-background-secondary)",borderRadius:"var(--border-radius-md)",padding:"12px 14px"}},
+        h("p",{style:{fontSize:13,fontWeight:500,margin:"0 0 8px"}},cat.title),
+        qSummaries,
+        cd.gap?h("div",{style:{marginTop:6,paddingTop:6,borderTop:"0.5px solid var(--color-border-tertiary)"}},
+          h("span",{style:{fontSize:11,color:"var(--color-text-warning)",textTransform:"uppercase",letterSpacing:"0.5px"}},"GAP"),
+          h("p",{style:{fontSize:13,margin:"1px 0",lineHeight:1.4}},cd.gap)):null);
+    });
+
+    var gapCards=gaps.filter(function(g){return g.label;}).map(function(g,i){
+      return h("div",{key:i,style:{background:"var(--color-background-secondary)",borderRadius:"var(--border-radius-md)",padding:"10px 14px",marginBottom:8}},
+        h("p",{style:{fontWeight:500,fontSize:14,margin:"0 0 4px"}},"Gap "+(i+1)+": "+g.label),
+        g.why?h("p",{style:{fontSize:13,color:"var(--color-text-secondary)",margin:"0 0 2px",lineHeight:1.5}},"Why this blocks my transition: "+g.why):null,
+        g.move?h("p",{style:{fontSize:13,color:"var(--color-text-info)",margin:0}},"First move: "+g.move):null);
+    });
+
+    content=h("div",null,
+      h("div",{id:"summary-view",style:{background:"var(--color-background-primary)",border:"0.5px solid var(--color-border-tertiary)",borderRadius:"var(--border-radius-lg)",padding:"1.25rem"}},
+        h("h2",{style:{fontSize:18,fontWeight:500,margin:"0 0 4px"}},"Resource gap map"),
+        h("p",{style:{fontSize:14,color:"var(--color-text-secondary)",margin:"0 0 2px"}},hdr.name+(hdr.role?" -- "+hdr.role:"")),
+        hdr.transition?h("p",{style:{fontSize:13,color:"var(--color-text-tertiary)",margin:0,fontStyle:"italic"}},"\""+hdr.transition+"\""):null,
+        h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginTop:20}},catSummaries),
+        gapCards.length>0?h("div",{style:{marginTop:20}},
+          h("h3",{style:{fontSize:16,fontWeight:500,margin:"0 0 12px"}},"Priority gaps (next 5 months)"),
+          gapCards):null),
+      h("div",{style:{display:"flex",gap:8,marginTop:16}},
+        h("button",{onClick:downloadPDF,style:{flex:1,fontWeight:500}},"Download as PDF")));
+  }
+
+  /* ── Navigation ── */
+  var dis=step===0&&!hdrOk;
+  var nav=h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:24}},
+    step>0?h("button",{onClick:function(){saveNow();setStep(step-1);}},"Back"):h("div"),
+    h("div",{style:{display:"flex",alignItems:"center",gap:12}},
+      saveStatus?h("span",{style:{fontSize:11,color:"var(--color-text-tertiary)"}},saveStatus):null,
+      step<7?h("button",{disabled:dis,style:dis?{opacity:0.4,cursor:"not-allowed"}:{},onClick:function(){if(dis)return;saveNow();setStep(step+1);}},"Continue"):null));
+
+  var freshLink=saved&&step===0?h("div",{style:{marginTop:12,textAlign:"center"}},
+    h("button",{onClick:function(){
+      clearSaved();setHdr({name:"",role:"",transition:""});setData(initData());
+      setGaps([{label:"",why:"",move:""},{label:"",why:"",move:""},{label:"",why:"",move:""}]);
+      setStep(0);
+    },style:{fontSize:12,color:"var(--color-text-tertiary)",background:"none",border:"none",textDecoration:"underline",cursor:"pointer",padding:0}},
+    "Start fresh (clear saved progress)")):null;
+
+  return h("div",{style:{maxWidth:680,margin:"0 auto"}},bar,content,nav,freshLink);
+}
+ReactDOM.render(h(App),document.getElementById("app"));
+</script>
+</body>
+</html>
